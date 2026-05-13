@@ -226,7 +226,7 @@ export default function App() {
             <div className="order-1 lg:order-2 space-y-10 text-center lg:text-left">
               <div className="space-y-6">
                 <h2 className="font-serif text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] text-brand-dark">
-                 "Crafting software that  <br />
+                 Crafting software that  <br />
                   <span className="italic font-normal">solves complex problems.</span>
                 </h2>
                 <p className="text-brand-dark/60 text-sm md:text-base max-w-sm font-medium leading-relaxed mx-auto lg:mx-0">
