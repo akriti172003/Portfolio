@@ -33,6 +33,18 @@ import { cn } from './lib/utils';
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeVideoUrl, setActiveVideoUrl] = useState<string | null>(null);
+
+  const getEmbedUrl = (url: string | null) => {
+    if (!url) return "";
+    if (url.includes("drive.google.com")) {
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://drive.google.com/file/d/${match[1]}/preview`;
+      }
+    }
+    return url;
+  };
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -101,6 +113,16 @@ export default function App() {
   ];
 
   const projects = [
+    {
+      title: "Ally – AI Voice Receptionist",
+      desc: "Built an AI-powered voice receptionist named Ally for SmileCare Dental Clinic using Vapi, OpenAI, Deepgram, and ElevenLabs. Ally engages in natural, human-like voice conversations, assists with appointment bookings, provides doctor availability, answers clinical FAQs, handles emergency redirections, and integrates with MCP workflows.",
+      category: "Generative AI",
+      tags: ["Vapi", "OpenAI GPT", "Deepgram", "ElevenLabs", "Prompt Engineering", "MCP"],
+      link: "https://drive.google.com/file/d/1z7M9J9U4jrD4Npq13JbPyuAvYgRzecRB/view?usp=drive_link",
+      github: "https://github.com/akriti172003",
+      image: "/src/assets/images/ally_dashboard_preview_1781203717504.jpg",
+      isVideoDemo: true
+    },
     {
       title: "Drivana",
       desc: "Full-stack MERN application enabling users to explore car specifications, analyze technical metrics, and perform side-by-side vehicle comparisons.",
@@ -226,8 +248,8 @@ export default function App() {
             <div className="order-1 lg:order-2 space-y-10 text-center lg:text-left">
               <div className="space-y-6">
                 <h2 className="font-serif text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] text-brand-dark">
-                 Crafting software that  <br />
-                  <span className="italic font-normal">solves complex problems.</span>
+                  Crafting software <br />
+                  that <span className="italic font-normal">solves complex problems.</span>
                 </h2>
                 <p className="text-brand-dark/60 text-sm md:text-base max-w-sm font-medium leading-relaxed mx-auto lg:mx-0">
                   Full Stack Developer & Software Engineer specialized in high-performance web architectures and scalable backend systems.
@@ -372,20 +394,41 @@ export default function App() {
                    >
                       {/* Project Image */}
                       <div className="relative aspect-video overflow-hidden">
-                        <a 
-                          href={project.link || project.github || "#"} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="block w-full h-full"
-                        >
-                          <img 
-                            src={project.image} 
-                            alt={project.title} 
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                            referrerPolicy="no-referrer"
-                          />
-                          <div className="absolute inset-0 bg-brand-dark/0 group-hover:bg-brand-dark/10 transition-colors duration-500" />
-                        </a>
+                        {project.isVideoDemo ? (
+                          <button 
+                            onClick={() => setActiveVideoUrl(project.link)}
+                            className="block w-full h-full text-left relative focus:outline-none cursor-pointer"
+                          >
+                            <img 
+                              src={project.image} 
+                              alt={project.title} 
+                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                              referrerPolicy="no-referrer"
+                            />
+                            <div className="absolute inset-0 bg-brand-dark/15 group-hover:bg-brand-dark/35 transition-colors duration-500 flex items-center justify-center">
+                              <div className="w-14 h-14 bg-white/90 backdrop-blur-md text-brand-olive rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:bg-brand-olive group-hover:text-brand-beige transition-all duration-300">
+                                <svg className="w-6 h-6 fill-current translate-x-0.5" viewBox="0 0 24 24">
+                                  <path d="M8 5v14l11-7z" />
+                                </svg>
+                              </div>
+                            </div>
+                          </button>
+                        ) : (
+                          <a 
+                            href={project.link || project.github || "#"} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="block w-full h-full"
+                          >
+                            <img 
+                              src={project.image} 
+                              alt={project.title} 
+                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                              referrerPolicy="no-referrer"
+                            />
+                            <div className="absolute inset-0 bg-brand-dark/0 group-hover:bg-brand-dark/10 transition-colors duration-500" />
+                          </a>
+                        )}
                         <div className="absolute top-4 left-4">
                           <span className="text-[9px] font-bold uppercase tracking-[0.2em] px-3 py-1.5 bg-brand-beige/90 backdrop-blur-md rounded-full shadow-sm text-brand-olive">
                             {project.category}
@@ -416,15 +459,27 @@ export default function App() {
                         {/* Actions */}
                         <div className="pt-4 mt-auto flex items-center gap-4">
                           {project.link && (
-                            <a 
-                              href={project.link} 
-                              target="_blank" 
-                              rel="noopener noreferrer"
-                              className="flex items-center gap-2 px-5 py-2.5 bg-brand-olive text-brand-beige rounded-full text-xs font-bold uppercase tracking-widest hover:bg-brand-dark transition-colors shadow-lg shadow-brand-olive/20 group/btn"
-                            >
-                              Live Demo
-                              <ExternalLink size={14} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                            </a>
+                            project.isVideoDemo ? (
+                              <button 
+                                onClick={() => setActiveVideoUrl(project.link)}
+                                className="flex items-center gap-2 px-5 py-2.5 bg-brand-olive text-brand-beige rounded-full text-xs font-bold uppercase tracking-widest hover:bg-brand-dark transition-colors shadow-lg shadow-brand-olive/20 group/btn cursor-pointer"
+                              >
+                                Watch Demo
+                                <svg className="w-4 h-4 fill-current group-hover/btn:translate-x-0.5 transition-transform" viewBox="0 0 24 24">
+                                  <path d="M8 5v14l11-7z" />
+                                </svg>
+                              </button>
+                            ) : (
+                              <a 
+                                href={project.link} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-2 px-5 py-2.5 bg-brand-olive text-brand-beige rounded-full text-xs font-bold uppercase tracking-widest hover:bg-brand-dark transition-colors shadow-lg shadow-brand-olive/20 group/btn"
+                              >
+                                Live Demo
+                                <ExternalLink size={14} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                              </a>
+                            )
                           )}
                           {project.github && (
                             <a 
@@ -649,6 +704,45 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Interactive Lightbox Video Player Modal for Projects */}
+      {activeVideoUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-dark/85 backdrop-blur-md">
+          {/* Clicking anywhere outside the video modal closes it */}
+          <button 
+            type="button"
+            onClick={() => setActiveVideoUrl(null)} 
+            className="absolute inset-0 w-full h-full cursor-default bg-transparent text-transparent border-none outline-none"
+            aria-label="Close overlay"
+          />
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95, y: 15 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            className="relative bg-[#111111] border border-brand-beige/10 rounded-2xl overflow-hidden shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] max-w-4xl w-full aspect-video z-10"
+          >
+            {/* Elegant Floating Close Button */}
+            <div className="absolute top-4 right-4 z-20">
+              <button 
+                type="button"
+                onClick={() => setActiveVideoUrl(null)}
+                className="w-10 h-10 bg-black/40 hover:bg-black/80 backdrop-blur-md text-brand-beige rounded-full flex items-center justify-center transition-all duration-300 border border-brand-beige/10 focus:outline-none cursor-pointer"
+                aria-label="Close video player"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            {/* Embedded Iframe Player */}
+            <iframe 
+              src={getEmbedUrl(activeVideoUrl)} 
+              className="w-full h-full border-none"
+              allow="autoplay; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              title="Demo Video Preview Player"
+            />
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
